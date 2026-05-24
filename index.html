@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dog App</title>
+
+<style>
+
+body{
+  font-family:sans-serif;
+  background:#f5f5f5;
+  padding:20px;
+}
+
+h1{
+  text-align:center;
+}
+
+.box{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  max-width:500px;
+  margin:auto;
+}
+
+input,
+textarea,
+select,
+button{
+  width:100%;
+  margin-top:10px;
+  padding:10px;
+  font-size:16px;
+  box-sizing:border-box;
+}
+
+.card{
+  background:white;
+  margin-top:20px;
+  padding:15px;
+  border-radius:12px;
+}
+
+img{
+  width:100%;
+  border-radius:12px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🐶 Dog App</h1>
+
+<div class="box">
+
+<input type="file" id="image">
+
+<input type="text" id="name" placeholder="犬の名前">
+
+<select id="breed">
+  <option>トイプードル</option>
+  <option>柴犬</option>
+  <option>豆柴</option>
+  <option>ビションフリーゼ</option>
+  <option>その他</option>
+  <option>わからない</option>
+</select>
+
+<select id="gender">
+  <option>男の子</option>
+  <option>女の子</option>
+  <option>わからない</option>
+</select>
+
+<textarea id="feature" placeholder="犬の特徴"></textarea>
+
+<textarea id="owner" placeholder="飼い主の特徴"></textarea>
+
+<textarea id="memo" placeholder="その他"></textarea>
+
+<button onclick="addDog()">追加</button>
+
+<div id="list"></div>
+
+</div>
+
+<script>
+
+let dogs = JSON.parse(localStorage.getItem("dogs")) || [];
+
+function saveDogs(){
+  localStorage.setItem("dogs", JSON.stringify(dogs));
+}
+
+function showDogs(){
+
+  const list = document.getElementById("list");
+
+  list.innerHTML = "";
+
+  dogs.forEach((dog,index)=>{
+
+    list.innerHTML += `
+
+    <div class="card">
+
+      ${dog.image ? `<img src="${dog.image}">` : ""}
+
+      <h2>${dog.name}</h2>
+
+      <p>犬種：${dog.breed}</p>
+
+      <p>性別：${dog.gender}</p>
+
+      <p>犬の特徴：${dog.feature}</p>
+
+      <p>飼い主：${dog.owner}</p>
+
+      <p>その他：${dog.memo}</p>
+
+      <button onclick="deleteDog(${index})">
+      削除
+      </button>
+
+    </div>
+
+    `;
+
+  });
+
+}
+
+function addDog(){
+
+  const file =
+    document.getElementById("image").files[0];
+
+  const reader = new FileReader();
+
+  reader.onload = function(){
+
+    const dog = {
+
+      image: reader.result || "",
+
+      name:
+        document.getElementById("name").value,
+
+      breed:
+        document.getElementById("breed").value,
+
+      gender:
+        document.getElementById("gender").value,
+
+      feature:
+        document.getElementById("feature").value,
+
+      owner:
+        document.getElementById("owner").value,
+
+      memo:
+        document.getElementById("memo").value
+
+    };
+
+    dogs.unshift(dog);
+
+    saveDogs();
+
+    showDogs();
+
+  };
+
+  if(file){
+    reader.readAsDataURL(file);
+  }else{
+    reader.onload();
+  }
+
+}
+
+function deleteDog(index){
+
+  dogs.splice(index,1);
+
+  saveDogs();
+
+  showDogs();
+
+}
+
+showDogs();
+
+</script>
+
+</body>
+</html>
